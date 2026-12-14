@@ -156,7 +156,7 @@ def get_valid_user_token_sync(user_email: str) -> str:
 async def provision_user(request: Request, create_missing_user: bool) -> None:
     if "token" in request.cookies:
         LOGGER.debug("Token is present: %s", request.cookies["token"])
-        if (await check_token(request.cookies["token"])) is True:
+        if await check_token(request.cookies["token"]) is True:
             return
         LOGGER.debug("Token is invalid: %s", request.cookies["token"])
 
@@ -469,17 +469,14 @@ def get_expected_listeners(workspace: str, token: str, flow_paths: list[str]) ->
             ):
                 webhook = f"/api/w/{workspace}/jobs/run/f/{flow_path}"
                 input_transforms = first_module["value"]["input_transforms"]
-                flows.append(
-                    {
-                        "webhook": webhook,
-                        "filters": input_transforms["filters"]["value"],
-                        # Remove backslashes from the beginning to yield canonical reference
-                        "events": [
-                            event[1:] if event.startswith("\\") else event
-                            for event in input_transforms["events"]["value"]
-                        ],
-                    }
-                )
+                flows.append({
+                    "webhook": webhook,
+                    "filters": input_transforms["filters"]["value"],
+                    # Remove backslashes from the beginning to yield canonical reference
+                    "events": [
+                        event[1:] if event.startswith("\\") else event for event in input_transforms["events"]["value"]
+                    ],
+                })
     return flows
 
 
